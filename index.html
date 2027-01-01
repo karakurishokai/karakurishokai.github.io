@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ライブの双眼鏡 見え方シミュレーター</title>
+<meta name="description" content="会場の種類と席、双眼鏡の倍率を選ぶと、ステージの見え方を絵で比べられる無料の道具です。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;600;900&display=swap">
+<style>
+:root{color-scheme:light;--y:#ffe14a;--ink:#17121f;--red:#d6003f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--y);color:var(--ink);font:16px/1.7 "M PLUS 1","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;word-break:auto-phrase}
+main,footer>div{max-width:1120px;margin:auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1,h2,p,fieldset,legend{margin:0;padding:0;border:0}
+h1{font-size:clamp(28px,4.6vw,46px);line-height:1.2;font-weight:900;text-wrap:balance}
+h1+p{margin:10px 0 26px;max-width:40em}
+h2{font-size:clamp(21px,2.6vw,28px);font-weight:900;margin:36px 0 6px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+svg{display:block;width:100%;height:auto}
+.lens{border-radius:50%;overflow:hidden;aspect-ratio:1;background:var(--ink);border:clamp(8px,1.4vw,16px) solid var(--ink)}
+.ctl{display:grid;gap:22px}
+legend,label.t{display:block;font-weight:900;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:600;min-height:44px;padding:6px 16px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+output{font-size:30px;font-weight:900;line-height:1}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red)}
+.ans{background:#fff;border-radius:16px;padding:20px 22px}
+.ans strong{display:block;font-size:clamp(22px,2.8vw,30px);line-height:1.35;font-weight:900;color:var(--red)}
+.buy{margin-top:12px}.buy a{color:var(--ink);font-weight:900;display:inline-block;padding:8px 0}.buy small{display:block;font-size:13px;line-height:1.5}
+.cap{text-align:center;font-weight:900;font-size:19px;margin-top:12px}
+.cap span{display:block;font-weight:400;font-size:15px}
+.shake{display:flex;justify-content:center;margin-top:10px}
+.cmp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:16px}
+.cmp button{padding:10px 6px;border-radius:16px;line-height:1.4}
+.cmp .lens{border-width:5px;margin-bottom:8px}
+.cmp small{display:block;font-size:13px;font-weight:400}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:14px}
+.tips b{display:block;font-weight:900;font-size:18px}
+footer{background:var(--ink);color:#fff}
+footer a{color:var(--y);font-weight:900}
+footer p+p{margin-top:12px}
+footer .s{font-size:14px;max-width:60em}
+@media(max-width:760px){.top,.tips{grid-template-columns:minmax(0,1fr)}.view{order:-1;max-width:420px;width:100%;margin:auto}.cmp{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="scene"></g></defs></svg>
+<main>
+<h1>この席、双眼鏡は何倍で見える？</h1>
+<p>会場と席、倍率を選ぶと、ステージの見え方を絵で比べられます。</p>
+<div class="top">
+<div class="ctl">
+<fieldset><legend>会場の種類</legend><div class="row" id="venue"></div></fieldset>
+<fieldset><legend>席の位置</legend><div class="row" id="seat"></div></fieldset>
+<div><label class="t" for="dist">ステージまでの距離 <output id="dOut" for="dist"></output></label>
+<input type="range" id="dist" min="10" max="200" step="5"></div>
+<fieldset><legend>見たいもの</legend><div class="row" id="want"></div></fieldset>
+<div class="ans" aria-live="polite"><strong id="rec"></strong><p id="why"></p><p class="buy"><a id="buy" href="https://note.com/iris4869iris/n/n5646fb957977"></a><small>からくり商会の記事へ移動します（広告を含みます）</small></p></div>
+</div>
+<div class="view">
+<div class="lens"><svg id="main" role="img"><use href="#scene"/></svg></div>
+<p class="cap"><b id="capT"></b><span id="capS"></span></p>
+<div class="shake"><button id="shake" aria-pressed="false">手ぶれを試す</button></div>
+</div>
+</div>
+<h2>倍率を選んで見比べる</h2>
+<p>同じ席から見た大きさの違いです。押すと上の絵が変わります。</p>
+<div class="cmp" id="cmp"></div>
+<h2>倍率が高いほど良い、とは限りません</h2>
+<div class="tips">
+<p><b>見える範囲が狭くなる</b>動きの速い場面では、見たい人を見失いやすくなります。</p>
+<p><b>手ぶれが大きく見える</b>手で持って使うなら8〜10倍、12倍以上は防振つきが目安です。電子機器が禁止の公演では、防振を使えないことがあります。</p>
+<p><b>暗くなりやすい</b>レンズの口径÷倍率が大きいほど明るめです。8×25なら約3.1mm、12×25なら約2.1mmです。</p>
+</div>
+</main>
+<footer><div>
+<p>買う前に確かめたいことは、<a href="https://note.com/iris4869iris/n/n5646fb957977">会場の広さと席で決める双眼鏡の選び方（からくり商会）</a>にまとめています。メガネの人向けの選び方や、借りる場合の考え方も載せています。リンク先の記事は広告を含みます。</p>
+<p class="s">計算の前提：人の身長は160cm、双眼鏡をのぞいたときの視界の広さは50度と仮定しています。席ごとの距離は種類別の仮の目安で、特定の会場の実測値ではありません。正確な距離は、会場の座席図などで確かめてください。おすすめの倍率は、「表情」は10m先、「全身」は15m先から肉眼で見る大きさを基準にした目安です。「手持ちは8〜10倍、12倍以上は防振つき」は、手ぶれで失敗しにくくするための目安で、決まりではありません。実際の見え方は、製品、明るさ、視力、舞台の高さによって変わります。</p>
+</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+// 席の分け方と倍率の線引きは、からくり商会の双眼鏡の記事に合わせる。距離は仮の目安
+const V={'ホール':[['1階前方',15],['1階後方',35],['2階以上',50]],
+'アリーナ':[['アリーナ席前方',25],['アリーナ席後方',60],['スタンド1階',70],['スタンド2階',100]],
+'ドーム':[['アリーナ席前方',40],['アリーナ席中盤・スタンド1階前方',90],['アリーナ席後方・スタンド1階後方・2階以上',130]],
+'スタジアム':[['アリーナ席前方',50],['アリーナ席後方',110],['スタンド1階',130],['スタンド2階',170]]};
+const W={'顔の表情':10,'全身の動き':15},M=[1,8,10,12,14,16];
+const st={v:'アリーナ',s:3,d:100,m:10,w:'顔の表情'};
+const name=m=>m===1?'肉眼':m+'倍';
+
+// 舞台の絵。単位はメートル、y=0が舞台の床
+let seed=7;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+const person=(x,c,h,f)=>`<g transform="translate(${x} 0) scale(${f} 1)">
+<path d="M-.1 -.75 L-.13 -.1 M.1 -.75 L.13 -.1" stroke="#f0c3a4" stroke-width=".1"/>
+<path d="M-.14 -.3V0M.14 -.3V0" stroke="#fff" stroke-width=".13"/>
+<path d="M-.14 -1.27 Q0 -1.33 .14 -1.27 L.12 -.95 L.3 -.62 Q0 -.52 -.3 -.62 L-.12 -.95Z" fill="${c}"/>
+<path d="M-.12 -.95H.12" stroke="#fff" stroke-width=".035"/>
+<path d="M.13 -1.23 L.3 -1.05 L.12 -1.27" fill="none" stroke="#f0c3a4" stroke-width=".065" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-.13 -1.23 L-.33 -1.42 L-.42 -1.66" fill="none" stroke="#f0c3a4" stroke-width=".065" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-.14 -1.45 Q-.16 -1.62 0 -1.62 Q.16 -1.62 .14 -1.45 L.17 -1.15 Q.1 -1.2 .09 -1.3 H-.09 Q-.1 -1.2 -.17 -1.15Z" fill="${h}"/>
+<path d="M-.03 -1.35H.03V-1.27H-.03Z" fill="#dda987"/>
+<ellipse cy="-1.44" rx=".092" ry=".115" fill="#f8d2b5"/>
+<path d="M-.1 -1.44 Q-.09 -1.58 .02 -1.57 Q.1 -1.56 .1 -1.44 Q.06 -1.5 .02 -1.52 Q-.05 -1.5 -.1 -1.44Z" fill="${h}"/>
+<ellipse cx="-.036" cy="-1.437" rx=".012" ry=".016" fill="#2a1a22"/><ellipse cx=".036" cy="-1.437" rx=".012" ry=".016" fill="#2a1a22"/>
+<circle cx="-.032" cy="-1.442" r=".004" fill="#fff"/><circle cx=".04" cy="-1.442" r=".004" fill="#fff"/>
+<path d="M-.052 -1.465Q-.036 -1.475 -.02 -1.466M.02 -1.466Q.036 -1.475 .052 -1.465" fill="none" stroke="${h}" stroke-width=".006"/>
+<path d="M-.028 -1.385Q0 -1.35 .028 -1.385Z" fill="#b8324a"/>
+<circle cx="-.058" cy="-1.405" r=".014" fill="#f29a95" opacity=".6"/><circle cx=".058" cy="-1.405" r=".014" fill="#f29a95" opacity=".6"/>
+<path d="M.12 -1.27 L.07 -1.34" stroke="#222" stroke-width=".025"/><circle cx=".065" cy="-1.345" r=".024" fill="#999"/></g>`;
+let g='<rect x="-160" y="-120" width="320" height="240" fill="#17121f"/>';
+for(let i=0;i<7;i++)g+=`<path d="M-160 ${-46+i*4.5}Q0 ${-62+i*4.5} 160 ${-46+i*4.5}" fill="none" stroke="#2c2338" stroke-width=".7"/>`;
+const C=['#ff4f8b','#ffe14a','#5cd6ff','#fff','#8cf078'];
+for(let i=0;i<520;i++){const x=R()*200-100,a=Math.abs(x);if(a>24)g+=`<circle cx="${x.toFixed(1)}" cy="${(-16+R()*17).toFixed(1)}" r=".22" fill="${C[i%5]}" opacity=".75"/>`}
+g+='<rect x="-24" y="-13" width="48" height="13" fill="#251a33"/>';
+[[-10.5,7,5],[10.5,7,5]].forEach(([x,w,h])=>g+=`<rect x="${x-w/2}" y="-8.6" width="${w}" height="${h}" fill="#1d7f9c"/><path d="M${x-w/2} ${-8.6+h}l${w*.4} -2.6 ${w*.25} 1.3 ${w*.35} -2.3V${-8.6+h}Z" fill="#35b3cf"/>`);
+g+='<rect x="-6" y="-9.4" width="12" height="7.6" fill="#b51653"/><circle cy="-5.4" r="3" fill="#ff8a4c"/><path d="M-6 -3.2Q-3 -4.6 0 -3.2T6 -3.2V-1.8H-6Z" fill="#7b0d43"/><rect x="-24" y="-13" width="48" height=".7" fill="#56486a"/>';
+[-20,-12,-4,4,12,20].forEach((x,i)=>g+=`<path d="M${x} -12.3L${x*.45-1.7} 0H${x*.45+1.7}Z" fill="${C[i%3]}" opacity=".16"/><circle cx="${x}" cy="-12.1" r=".4" fill="#fff"/>`);
+g+='<rect x="-17" y="0" width="34" height="1.7" fill="#3d3050"/><rect x="-17" y="0" width="34" height=".12" fill="#fff" opacity=".8"/>';
+for(let x=-16;x<17;x+=2)g+=`<circle cx="${x}" cy=".9" r=".16" fill="#ffe14a"/>`;
+g+=person(-2.3,'#2b9fd0','#4a2c24',1)+person(2.3,'#e9a400','#2b2230',-1)+person(0,'#e5175c','#3a2026',1);
+for(let i=0;i<900;i++){const y=2+Math.pow(R(),.8)*58,x=R()*200-100,r=.13+y*.006;g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="${i%3?'#0c0911':C[i%5]}"/>`}
+$('scene').innerHTML=g;
+
+// 視界50度・倍率mのとき、円の中に見える横幅(m)
+const wide=(d,m)=>2*d*Math.tan(25*Math.PI/180)/m;
+const box=(d,m,ox=0,oy=0)=>{const w=wide(d,m),t=Math.min(1,Math.max(0,(w-.6)/3)),cy=-1.43+t*.58;return `${ox*w-w/2} ${cy+oy*w-w/2} ${w} ${w}`};
+const num=n=>n<10?n.toFixed(1):Math.round(n);
+
+const pick=(id,arr,on,fn)=>{const e=$(id);e.innerHTML=arr.map((a,i)=>`<button data-i="${i}">${a}</button>`).join('');
+ e.addEventListener('click',v=>{const b=v.target.closest('button');if(b){fn(+b.dataset.i);draw()}});
+ return()=>[...e.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)))};
+const vs=Object.keys(V),ws=Object.keys(W);
+const marks=[
+ pick('venue',vs,i=>vs[i]===st.v,i=>{st.v=vs[i];st.s=0;st.d=V[st.v][0][1];seats()}),
+ pick('want',ws,i=>ws[i]===st.w,i=>{st.w=ws[i]})];
+const seats=()=>{$('seat').innerHTML=V[st.v].map(([n],i)=>`<button data-i="${i}">${n}</button>`).join('')};seats();
+$('seat').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.s=+b.dataset.i;st.d=V[st.v][st.s][1];draw()}});
+$('cmp').innerHTML=M.map(m=>`<button data-m="${m}"><div class="lens"><svg aria-hidden="true"><use href="#scene"/></svg></div>${name(m)}<small></small></button>`).join('');
+$('cmp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.m=+b.dataset.m;draw()}});
+$('dist').addEventListener('input',e=>{st.d=+e.target.value;st.s=-1;draw()});
+
+let raf=0;
+$('shake').addEventListener('click',()=>{if(raf){cancelAnimationFrame(raf);raf=0;draw();return}
+ const go=t=>{const a=.0021*st.m,s=t/1000;$('main').setAttribute('viewBox',box(st.d,st.m,a*(Math.sin(s*7.3)+.6*Math.sin(s*17.1)),a*(Math.sin(s*6.1+1)+.6*Math.sin(s*19.7))));raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go);draw()});
+
+function draw(){
+ const {d,m}=st,near=d/m;
+ marks.forEach(f=>f());[...$('seat').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===st.s));
+ $('dist').value=d;$('dOut').textContent=d+'m';
+ $('main').setAttribute('viewBox',box(d,m));
+ $('main').setAttribute('aria-label',`${d}m先のステージを${name(m)}で見た絵`);
+ $('capT').textContent=`${d}m先を${name(m)}で見た場合`;
+ $('capS').textContent=m===1?`見える幅は約${num(wide(d,1))}m`:`約${num(near)}m先にいるのと同じ大きさ。見える幅は約${num(wide(d,m))}m`;
+ const need=d/W[st.w],hand=need<=8?8:10,big=M.find(x=>x>=12&&x>=need)||16;
+ $('rec').textContent=need>10?`防振つきの${big}倍が目安です`:`手持ちの${hand}倍が目安です`;
+ $('why').textContent=need<=1?'肉眼でも見やすい距離です。双眼鏡なしで楽しむ方法もあります。'
+  :need>10?`${big}倍なら約${num(d/big)}m先の大きさです。手持ちなら10倍までが扱いやすく、その場合は約${num(d/10)}m先の大きさになります。`
+  :`${d}m先が約${num(d/hand)}m先の大きさになります。`+(need>8?'もっと大きく見たいなら、防振つきの12倍以上も候補です。':'手ぶれが目立ちにくく、見える範囲も広めです。');
+ $('buy').textContent=need>10?'防振つきの候補と注意点を見る':'手持ちで使う双眼鏡の候補を見る';
+ [...$('cmp').children].forEach(b=>{const x=+b.dataset.m;b.setAttribute('aria-pressed',x===m);b.querySelector('svg').setAttribute('viewBox',box(d,x));b.querySelector('small').textContent=x===1?'そのまま':`約${num(d/x)}m先`});
+ $('shake').setAttribute('aria-pressed',!!raf);$('shake').textContent=raf?'手ぶれを止める':'手ぶれを試す';
+}
+draw();
+}
+</script>
+</body>
+</html>
