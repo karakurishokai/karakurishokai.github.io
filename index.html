@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ライブの双眼鏡 見え方シミュレーター</title>
-<meta name="description" content="会場の種類と席、双眼鏡の倍率を選ぶと、ステージの見え方を絵で比べられる無料の道具です。">
+<meta name="description" content="会場の種類と席、双眼鏡の倍率を選ぶと、ステージの見え方を画像で比べられる無料の道具です。">
 <meta name="google-site-verification" content="QLoh7fbVQxcXROWlz1AzCXLaWVmW-8MA91sZFHJXy0E" />
 <link rel="canonical" href="https://karakurishokai.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://karakurishokai.github.io/">
 <meta property="og:title" content="ライブの双眼鏡 見え方シミュレーター">
-<meta property="og:description" content="会場の種類と席、双眼鏡の倍率を選ぶと、ステージの見え方を絵で比べられる無料の道具です。">
-<meta property="og:image" content="https://karakurishokai.github.io/ogp.png">
+<meta property="og:description" content="会場の種類と席、双眼鏡の倍率を選ぶと、ステージの見え方を画像で比べられる無料の道具です。">
+<meta property="og:image" content="https://karakurishokai.github.io/ogp-real.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -39,6 +39,8 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red)}
 .ans{background:#fff;border-radius:16px;padding:20px 22px}
 .ans strong{display:block;font-size:clamp(22px,2.8vw,30px);line-height:1.35;font-weight:900;color:var(--red)}
 .buy{margin-top:12px}.buy a{color:var(--ink);font-weight:900;display:inline-block;padding:8px 0}.buy small{display:block;font-size:13px;line-height:1.5}
+.ai{text-align:center;font-size:13px;margin-top:6px}
+h1+p a{color:var(--ink);font-weight:900}
 .cap{text-align:center;font-weight:900;font-size:19px;margin-top:12px}
 .cap span{display:block;font-weight:400;font-size:15px}
 .shake{display:flex;justify-content:center;margin-top:10px}
@@ -59,7 +61,7 @@ footer .s{font-size:14px;max-width:60em}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="scene"></g></defs></svg>
 <main>
 <h1>この席、双眼鏡は何倍で見える？</h1>
-<p>会場と席、倍率を選ぶと、ステージの見え方を絵で比べられます。</p>
+<p>会場と席、倍率を選ぶと、ステージの見え方を画像で比べられます。東京ドームに行く人は、<a href="tokyo-dome/">座席図から選べる東京ドーム版</a>も使えます。</p>
 <div class="top">
 <div class="ctl">
 <fieldset><legend>会場の種類</legend><div class="row" id="venue"></div></fieldset>
@@ -72,11 +74,11 @@ footer .s{font-size:14px;max-width:60em}
 <div class="view">
 <div class="lens"><svg id="main" role="img"><use href="#scene"/></svg></div>
 <p class="cap"><b id="capT"></b><span id="capS"></span></p>
-<div class="shake"><button id="shake" aria-pressed="false">手ぶれを試す</button></div>
+<p class="ai">AIで作ったイメージ画像です。実際の会場や公演の写真ではありません。</p><div class="shake"><button id="shake" aria-pressed="false">手ぶれを試す</button></div>
 </div>
 </div>
 <h2>倍率を選んで見比べる</h2>
-<p>同じ席から見た大きさの違いです。押すと上の絵が変わります。</p>
+<p>同じ席から見た大きさの違いです。押すと上の画像が変わります。</p>
 <div class="cmp" id="cmp"></div>
 <h2>倍率が高いほど良い、とは限りません</h2>
 <div class="tips">
@@ -101,37 +103,11 @@ const W={'顔の表情':10,'全身の動き':15},M=[1,8,10,12,14,16];
 const st={v:'アリーナ',s:3,d:100,m:10,w:'顔の表情'};
 const name=m=>m===1?'肉眼':m+'倍';
 
-// 舞台の絵。単位はメートル、y=0が舞台の床
-let seed=7;const R=()=>(seed=seed*16807%2147483647)/2147483647;
-const person=(x,c,h,f)=>`<g transform="translate(${x} 0) scale(${f} 1)">
-<path d="M-.1 -.75 L-.13 -.1 M.1 -.75 L.13 -.1" stroke="#f0c3a4" stroke-width=".1"/>
-<path d="M-.14 -.3V0M.14 -.3V0" stroke="#fff" stroke-width=".13"/>
-<path d="M-.14 -1.27 Q0 -1.33 .14 -1.27 L.12 -.95 L.3 -.62 Q0 -.52 -.3 -.62 L-.12 -.95Z" fill="${c}"/>
-<path d="M-.12 -.95H.12" stroke="#fff" stroke-width=".035"/>
-<path d="M.13 -1.23 L.3 -1.05 L.12 -1.27" fill="none" stroke="#f0c3a4" stroke-width=".065" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M-.13 -1.23 L-.33 -1.42 L-.42 -1.66" fill="none" stroke="#f0c3a4" stroke-width=".065" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M-.14 -1.45 Q-.16 -1.62 0 -1.62 Q.16 -1.62 .14 -1.45 L.17 -1.15 Q.1 -1.2 .09 -1.3 H-.09 Q-.1 -1.2 -.17 -1.15Z" fill="${h}"/>
-<path d="M-.03 -1.35H.03V-1.27H-.03Z" fill="#dda987"/>
-<ellipse cy="-1.44" rx=".092" ry=".115" fill="#f8d2b5"/>
-<path d="M-.1 -1.44 Q-.09 -1.58 .02 -1.57 Q.1 -1.56 .1 -1.44 Q.06 -1.5 .02 -1.52 Q-.05 -1.5 -.1 -1.44Z" fill="${h}"/>
-<ellipse cx="-.036" cy="-1.437" rx=".012" ry=".016" fill="#2a1a22"/><ellipse cx=".036" cy="-1.437" rx=".012" ry=".016" fill="#2a1a22"/>
-<circle cx="-.032" cy="-1.442" r=".004" fill="#fff"/><circle cx=".04" cy="-1.442" r=".004" fill="#fff"/>
-<path d="M-.052 -1.465Q-.036 -1.475 -.02 -1.466M.02 -1.466Q.036 -1.475 .052 -1.465" fill="none" stroke="${h}" stroke-width=".006"/>
-<path d="M-.028 -1.385Q0 -1.35 .028 -1.385Z" fill="#b8324a"/>
-<circle cx="-.058" cy="-1.405" r=".014" fill="#f29a95" opacity=".6"/><circle cx=".058" cy="-1.405" r=".014" fill="#f29a95" opacity=".6"/>
-<path d="M.12 -1.27 L.07 -1.34" stroke="#222" stroke-width=".025"/><circle cx=".065" cy="-1.345" r=".024" fill="#999"/></g>`;
-let g='<rect x="-160" y="-120" width="320" height="240" fill="#17121f"/>';
-for(let i=0;i<7;i++)g+=`<path d="M-160 ${-46+i*4.5}Q0 ${-62+i*4.5} 160 ${-46+i*4.5}" fill="none" stroke="#2c2338" stroke-width=".7"/>`;
-const C=['#ff4f8b','#ffe14a','#5cd6ff','#fff','#8cf078'];
-for(let i=0;i<520;i++){const x=R()*200-100,a=Math.abs(x);if(a>24)g+=`<circle cx="${x.toFixed(1)}" cy="${(-16+R()*17).toFixed(1)}" r=".22" fill="${C[i%5]}" opacity=".75"/>`}
-g+='<rect x="-24" y="-13" width="48" height="13" fill="#251a33"/>';
-[[-10.5,7,5],[10.5,7,5]].forEach(([x,w,h])=>g+=`<rect x="${x-w/2}" y="-8.6" width="${w}" height="${h}" fill="#1d7f9c"/><path d="M${x-w/2} ${-8.6+h}l${w*.4} -2.6 ${w*.25} 1.3 ${w*.35} -2.3V${-8.6+h}Z" fill="#35b3cf"/>`);
-g+='<rect x="-6" y="-9.4" width="12" height="7.6" fill="#b51653"/><circle cy="-5.4" r="3" fill="#ff8a4c"/><path d="M-6 -3.2Q-3 -4.6 0 -3.2T6 -3.2V-1.8H-6Z" fill="#7b0d43"/><rect x="-24" y="-13" width="48" height=".7" fill="#56486a"/>';
-[-20,-12,-4,4,12,20].forEach((x,i)=>g+=`<path d="M${x} -12.3L${x*.45-1.7} 0H${x*.45+1.7}Z" fill="${C[i%3]}" opacity=".16"/><circle cx="${x}" cy="-12.1" r=".4" fill="#fff"/>`);
-g+='<rect x="-17" y="0" width="34" height="1.7" fill="#3d3050"/><rect x="-17" y="0" width="34" height=".12" fill="#fff" opacity=".8"/>';
-for(let x=-16;x<17;x+=2)g+=`<circle cx="${x}" cy=".9" r=".16" fill="#ffe14a"/>`;
-g+=person(-2.3,'#2b9fd0','#4a2c24',1)+person(2.3,'#e9a400','#2b2230',-1)+person(0,'#e5175c','#3a2026',1);
-for(let i=0;i<900;i++){const y=2+Math.pow(R(),.8)*58,x=R()*200-100,r=.13+y*.006;g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="${i%3?'#0c0911':C[i%5]}"/>`}
+// 舞台の画像。単位はメートル、y=0が舞台の床。人物の身長を1.6mとして2枚を重ねる
+let seed=11;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+let g='<rect x="-200" y="-200" width="400" height="400" fill="#08060c"/>';
+for(let i=0,c=['#b98cff','#ffb36b','#ff8fc0','#8fc7ff'];i<700;i++){const x=R()*190-95,y=-7+R()*R()*75;if(Math.abs(x)<15&&y<5.5)continue;g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.2+Math.max(0,y)*.006).toFixed(2)}" fill="${c[i%4]}" opacity="${(.5+R()*.5).toFixed(2)}"/>`}
+g+='<image href="stage-wide.webp" x="-18.21" y="-13.86" width="36.45" height="20.5" preserveAspectRatio="none"/><image href="stage-near.webp" x="-5" y="-5" width="10" height="6.6" preserveAspectRatio="none"/>';
 $('scene').innerHTML=g;
 
 // 視界50度・倍率mのとき、円の中に見える横幅(m)
@@ -161,7 +137,7 @@ function draw(){
  marks.forEach(f=>f());[...$('seat').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===st.s));
  $('dist').value=d;$('dOut').textContent=d+'m';
  $('main').setAttribute('viewBox',box(d,m));
- $('main').setAttribute('aria-label',`${d}m先のステージを${name(m)}で見た絵`);
+ $('main').setAttribute('aria-label',`${d}m先のステージを${name(m)}で見たイメージ画像`);
  $('capT').textContent=`${d}m先を${name(m)}で見た場合`;
  $('capS').textContent=m===1?`見える幅は約${num(wide(d,1))}m`:`約${num(near)}m先にいるのと同じ大きさ。見える幅は約${num(wide(d,m))}m`;
  const need=d/W[st.w],hand=need<=8?8:10,big=M.find(x=>x>=12&&x>=need)||16;
