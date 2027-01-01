@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>東京ドームのライブ、双眼鏡は何倍？席ごとの見え方シミュレーター</title>
+<meta name="description" content="東京ドームの座席図を押すと、ステージまでの距離の目安と、双眼鏡の倍率ごとの見え方を画像で比べられます。アリーナ、1階、バルコニー、2階に対応した無料の道具です。">
+<link rel="canonical" href="https://karakurishokai.github.io/tokyo-dome/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://karakurishokai.github.io/tokyo-dome/">
+<meta property="og:title" content="東京ドームのライブ、双眼鏡は何倍？席ごとの見え方シミュレーター">
+<meta property="og:description" content="座席図を押すと、ステージまでの距離の目安と双眼鏡の見え方が分かります。">
+<meta property="og:image" content="https://karakurishokai.github.io/ogp-real.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;600;900&display=swap">
+<style>
+:root{color-scheme:light;--y:#ffe14a;--ink:#17121f;--red:#d6003f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--y);color:var(--ink);font:16px/1.7 "M PLUS 1","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;word-break:auto-phrase}
+main,footer>div{max-width:1120px;margin:auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1,h2,p,fieldset,legend{margin:0;padding:0;border:0}
+h1{font-size:clamp(28px,4.6vw,46px);line-height:1.2;font-weight:900;text-wrap:balance}
+h1+p{margin:10px 0 26px;max-width:40em}
+h2{font-size:clamp(21px,2.6vw,28px);font-weight:900;margin:36px 0 6px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+svg{display:block;width:100%;height:auto}
+.lens{border-radius:50%;overflow:hidden;aspect-ratio:1;background:var(--ink);border:clamp(8px,1.4vw,16px) solid var(--ink)}
+.ctl{display:grid;gap:22px}
+legend,label.t{display:block;font-weight:900;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:600;min-height:44px;padding:6px 16px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+output{font-size:30px;font-weight:900;line-height:1}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red)}
+.ans{background:#fff;border-radius:16px;padding:20px 22px}
+.ans strong{display:block;font-size:clamp(22px,2.8vw,30px);line-height:1.35;font-weight:900;color:var(--red)}
+.buy{margin-top:12px}.buy a{color:var(--ink);font-weight:900;display:inline-block;padding:8px 0}.buy small{display:block;font-size:13px;line-height:1.5}
+.cap{text-align:center;font-weight:900;font-size:19px;margin-top:12px}
+.cap span{display:block;font-weight:400;font-size:15px}
+.shake{display:flex;justify-content:center;margin-top:10px}
+.cmp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:16px}
+.cmp button{padding:10px 6px;border-radius:16px;line-height:1.4}
+.cmp .lens{border-width:5px;margin-bottom:8px}
+.cmp small{display:block;font-size:13px;font-weight:400}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:14px}
+.tips b{display:block;font-weight:900;font-size:18px}
+footer{background:var(--ink);color:#fff}
+footer a{color:var(--y);font-weight:900}
+footer p+p{margin-top:12px}
+footer .s{font-size:14px;max-width:60em}
+@media(max-width:760px){.top,.tips{grid-template-columns:minmax(0,1fr)}.view{order:-1;max-width:420px;width:100%;margin:auto}.cmp{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.top{align-items:start}
+.map{cursor:pointer;max-width:460px;margin:auto}
+.map text{font-size:8.5px;font-weight:900;text-anchor:middle;pointer-events:none}
+.ai{text-align:center;font-size:13px;margin-top:6px}
+.now{font-weight:900;text-align:center;margin-top:6px}
+.scroll{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:16px;overflow:hidden}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid #ddd6e4}
+thead th{background:var(--ink);color:#fff}
+.note{margin-top:10px;max-width:46em}
+@media(max-width:760px){th,td{padding:10px}.ctl{display:contents}.ctl>div:first-child{order:-2}.map{max-width:330px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="scene"></g></defs></svg>
+<main>
+<h1>東京ドームのライブ、双眼鏡は何倍？</h1>
+<p>座席図で自分の席のあたりを押すと、ステージまでの距離の目安と見え方が変わります。</p>
+<div class="top">
+<div class="ctl">
+<div>
+<svg class="map" id="map" viewBox="-106 -151 212 212" role="img" aria-label="東京ドームの座席の模式図。上がメインステージ、下がネット裏">
+<circle cx="0" cy="-45" r="102" fill="#fff" stroke="#17121f" stroke-width="2"/>
+<path d="M95.8 -79.9A102 102 0 1 1 -95.8 -79.9L-78.9 -73.7A84 84 0 1 0 78.9 -73.7Z" fill="#cbb8e6" stroke="#17121f"/>
+<path d="M77 -73A82 82 0 1 1 -77 -73" fill="none" stroke="#7b5aa6" stroke-width="4"/>
+<path id="arena" d="M-70.7 -70.7A74.4 74.4 0 0 1 70.7 -70.7L73 -68L24 3Q12 17 0 17Q-12 17 -24 3L-73 -68Z" fill="#ffd0dc" stroke="#17121f"/>
+<path d="M-26 -117H26V-100H-26Z" fill="#d6003f"/><text x="0" y="-105.500" fill="#fff">メイン</text>
+<g id="sub"></g>
+<text x="0" y="-70" fill="#17121f">アリーナ</text>
+<text x="-58" y="-18" fill="#17121f">1階</text><text x="58" y="-18" fill="#17121f">1階</text>
+<text x="0" y="54" fill="#17121f">2階</text>
+<circle id="pin" r="5" fill="#ffe14a" stroke="#17121f" stroke-width="2.500"/>
+</svg>
+<p class="now" id="now" aria-live="polite"></p>
+</div>
+<fieldset><legend>席の位置から選ぶ</legend><div class="row" id="seat"></div></fieldset>
+<fieldset><legend>見たいステージ</legend><div class="row" id="stage"></div></fieldset>
+<div><label class="t" for="dist">ステージまでの距離 <output id="dOut" for="dist"></output></label>
+<input type="range" id="dist" min="5" max="200" step="5"></div>
+<fieldset><legend>見たいもの</legend><div class="row" id="want"></div></fieldset>
+</div>
+<div class="view">
+<div class="lens"><svg id="main" role="img"><use href="#scene"/></svg></div>
+<p class="cap"><b id="capT"></b><span id="capS"></span></p>
+<p class="ai">AIで作ったイメージ画像です。実際の会場や公演の写真ではありません。</p><div class="shake"><button id="shake" aria-pressed="false">手ぶれを試す</button></div>
+<div class="ans" aria-live="polite" style="margin-top:20px"><strong id="rec"></strong><p id="why"></p><p class="buy"><a id="buy" href="https://note.com/iris4869iris/n/n5646fb957977"></a><small>からくり商会の記事へ移動します（広告を含みます）</small></p></div>
+</div>
+</div>
+<h2>倍率を選んで見比べる</h2>
+<p>同じ席から見た大きさの違いです。押すと上の画像が変わります。</p>
+<div class="cmp" id="cmp"></div>
+<h2>席ごとの距離と倍率の目安</h2>
+<p>メインステージで顔の表情を見る場合です。</p>
+<div class="scroll"><table id="tbl"><thead><tr><th scope="col">席</th><th scope="col">距離の目安</th><th scope="col">倍率の目安</th></tr></thead><tbody>
+<tr><td>アリーナ前方</td><td>約20m</td><td>手持ちの8倍</td></tr>
+<tr><td>アリーナ中央</td><td>約50m</td><td>手持ちの8倍</td></tr>
+<tr><td>アリーナ後方</td><td>約90m</td><td>手持ちの10倍</td></tr>
+<tr><td>1階 外野寄り</td><td>約85m</td><td>手持ちの10倍</td></tr>
+<tr><td>1階 1塁・3塁側</td><td>約110m</td><td>防振つきの12倍</td></tr>
+<tr><td>1階 ネット裏</td><td>約125m</td><td>防振つきの14倍</td></tr>
+<tr><td>バルコニー</td><td>約140m</td><td>防振つきの14倍</td></tr>
+<tr><td>2階 1塁・3塁側</td><td>約135m</td><td>防振つきの14倍</td></tr>
+<tr><td>2階 ネット裏</td><td>約155m</td><td>防振つきの16倍</td></tr>
+</tbody></table></div>
+<p class="note">防振つきを使わないなら、どの席でも手持ちの10倍までが扱いやすい目安です。全体の動きは追えますが、遠い席では表情は小さめに見えます。</p>
+<h2>買う前に確かめたいこと</h2>
+<div class="tips">
+<p><b>ステージは公演ごとに違う</b>センターステージや花道があると、遠い席でも近く見える場面があります。</p>
+<p><b>防振を使えない公演がある</b>電子機器が禁止の公演では、電池で動く防振つきが対象になることがあります。</p>
+<p><b>年1回なら借りる方法もある</b>12倍以上の防振つきは高価です。使う回数が少ないなら、レンタルも候補です。</p>
+</div>
+</main>
+<footer><div>
+<p>ほかの会場は、<a href="https://karakurishokai.github.io/">会場の種類で選ぶシミュレーター</a>で比べられます。選び方は<a href="https://note.com/iris4869iris/n/n5646fb957977">からくり商会の双眼鏡の記事</a>にまとめています（広告を含みます）。</p>
+<p class="s">このページは非公式です。株式会社東京ドームや公演の主催者とは関係ありません。</p>
+<p class="s">距離の計算：<a href="https://www.tokyo-dome.co.jp/dome/about/">公式サイト</a>にある両翼100m、中堅122mをもとに、当サイトが計算しました。メインステージの前の端は中堅のフェンスから22m手前、センターステージは本塁から50m、バックステージは本塁から12mと仮定しています。スタンドの位置と高さも模式図による仮定です。公式の距離ではなく、公演の配置によって20m以上変わることもあります。</p>
+<p class="s">見え方の計算：人の身長は160cm、のぞいたときの視界の広さは50度と仮定しています。「表情」は10m先、「全身」は15m先から肉眼で見る大きさが基準です。実際の見え方は、製品、明るさ、視力によって変わります。2027年1月作成。</p>
+</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+// 座標はメートル。本塁が(0,0)、中堅が(0,122)
+const SEAT=[['アリーナ前方',0,78],['アリーナ中央',0,50],['アリーナ後方',0,12],['1階 外野寄り',76,66],['1階 1塁・3塁側',55,4],['1階 ネット裏',0,-26],['バルコニー',0,-37],['2階 1塁・3塁側',78,-5],['2階 ネット裏',0,-52]];
+const STAGE=[['メイン',100],['センター',50],['バック',12]];
+const W={'顔の表情':10,'全身の動き':15},M=[1,8,10,12,14,16];
+const st={x:78,y:-5,pin:true,g:0,d:0,m:10,w:'顔の表情'};
+const name=m=>m===1?'肉眼':m+'倍';
+// 舞台の画像。単位はメートル、y=0が舞台の床。人物の身長を1.6mとして2枚を重ねる
+let seed=11;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+let g='<rect x="-200" y="-200" width="400" height="400" fill="#08060c"/>';
+for(let i=0,c=['#b98cff','#ffb36b','#ff8fc0','#8fc7ff'];i<700;i++){const x=R()*190-95,y=-7+R()*R()*75;if(Math.abs(x)<15&&y<5.5)continue;g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.2+Math.max(0,y)*.006).toFixed(2)}" fill="${c[i%4]}" opacity="${(.5+R()*.5).toFixed(2)}"/>`}
+g+='<image href="../stage-wide.webp" x="-18.21" y="-13.86" width="36.45" height="20.5" preserveAspectRatio="none"/><image href="../stage-near.webp" x="-5" y="-5" width="10" height="6.6" preserveAspectRatio="none"/>';
+$('scene').innerHTML=g;
+const wide=(d,m)=>2*d*Math.tan(25*Math.PI/180)/m;
+const box=(d,m,ox=0,oy=0)=>{const w=wide(d,m),t=Math.min(1,Math.max(0,(w-.6)/3)),cy=-1.43+t*.58;return `${ox*w-w/2} ${cy+oy*w-w/2} ${w} ${w}`};
+const num=n=>n<10?n.toFixed(1):Math.round(n);
+const zone=(x,y)=>{const p=$('map').createSVGPoint();p.x=x;p.y=-y;if($('arena').isPointInFill(p))return['アリーナ',0];
+ const r=Math.hypot(x,y-45);if(r>102)return null;
+ if(y<45+r*Math.sin(Math.PI/9)){if(r>84)return['2階スタンド',25];if(r>80)return['バルコニー',15]}
+ return['1階スタンド',6]};
+const place=()=>{const z=zone(st.x,st.y);st.d=Math.max(5,Math.round(Math.hypot(st.x,st.y-STAGE[st.g][1],z[1])/5)*5)};
+const pick=(id,arr,on,fn)=>{const e=$(id);e.innerHTML=arr.map((a,i)=>`<button data-i="${i}">${a}</button>`).join('');
+ e.addEventListener('click',v=>{const b=v.target.closest('button');if(b){fn(+b.dataset.i);draw()}});
+ return()=>[...e.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(i)))};
+const ws=Object.keys(W);
+const marks=[
+ pick('seat',SEAT.map(s=>s[0]),i=>st.pin&&SEAT[i][1]===st.x&&SEAT[i][2]===st.y,i=>{[,st.x,st.y]=SEAT[i];st.pin=true;place()}),
+ pick('stage',STAGE.map(s=>s[0]+'ステージ'),i=>i===st.g,i=>{st.g=i;if(!st.pin){[,st.x,st.y]=SEAT[7];st.pin=true}place()}),
+ pick('want',ws,i=>ws[i]===st.w,i=>{st.w=ws[i]})];
+$('map').addEventListener('click',e=>{const p=$('map').createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform($('map').getScreenCTM().inverse());
+ if(!zone(q.x,-q.y))return;st.x=q.x;st.y=-q.y;st.pin=true;place();draw()});
+$('dist').addEventListener('input',e=>{st.d=+e.target.value;st.pin=false;draw()});
+$('cmp').innerHTML=M.map(m=>`<button data-m="${m}"><div class="lens"><svg aria-hidden="true"><use href="#scene"/></svg></div>${name(m)}<small></small></button>`).join('');
+$('cmp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.m=+b.dataset.m;draw()}});
+let raf=0;
+$('shake').addEventListener('click',()=>{if(raf){cancelAnimationFrame(raf);raf=0;draw();return}
+ const go=t=>{const a=.0021*st.m,s=t/1000;$('main').setAttribute('viewBox',box(st.d,st.m,a*(Math.sin(s*7.3)+.6*Math.sin(s*17.1)),a*(Math.sin(s*6.1+1)+.6*Math.sin(s*19.7))));raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go);draw()});
+function draw(){
+ const {d,m}=st,z=zone(st.x,st.y);
+ marks.forEach(f=>f());
+ $('pin').style.display=st.pin?'':'none';$('pin').setAttribute('cx',st.x);$('pin').setAttribute('cy',-st.y);
+ $('sub').innerHTML=st.g?`<circle cx="0" cy="${-STAGE[st.g][1]}" r="8" fill="#d6003f"/>`:'';
+ $('now').textContent=st.pin?`${z[0]}から${STAGE[st.g][0]}ステージまで 約${d}m`+(st.g===0&&st.y>100?'（ステージの横や裏になる席です）':''):`距離を${d}mに直しています`;
+ $('dist').value=d;$('dOut').textContent='約'+d+'m';
+ $('main').setAttribute('viewBox',box(d,m));
+ $('main').setAttribute('aria-label',`${d}m先のステージを${name(m)}で見たイメージ画像`);
+ $('capT').textContent=`約${d}m先を${name(m)}で見た場合`;
+ $('capS').textContent=m===1?`見える幅は約${num(wide(d,1))}m`:`約${num(d/m)}m先にいるのと同じ大きさ。見える幅は約${num(wide(d,m))}m`;
+ const need=d/W[st.w],hand=need<=8?8:10,big=M.find(x=>x>=12&&x>=need)||16;
+ $('rec').textContent=need>10?`防振つきの${big}倍が目安です`:`手持ちの${hand}倍が目安です`;
+ $('why').textContent=need<=1?'肉眼でも見やすい距離です。双眼鏡なしで楽しむ方法もあります。'
+  :need>10?`${big}倍なら約${num(d/big)}m先の大きさです。手持ちなら10倍までが扱いやすく、その場合は約${num(d/10)}m先の大きさになります。`
+  :`${d}m先が約${num(d/hand)}m先の大きさになります。`+(need>8?'もっと大きく見たいなら、防振つきの12倍以上も候補です。':'手ぶれが目立ちにくく、見える範囲も広めです。');
+ $('buy').textContent=need>10?'防振つきの候補と注意点を見る':'手持ちで使う双眼鏡の候補を見る';
+ [...$('cmp').children].forEach(b=>{const x=+b.dataset.m;b.setAttribute('aria-pressed',x===m);b.querySelector('svg').setAttribute('viewBox',box(d,x));b.querySelector('small').textContent=x===1?'そのまま':`約${num(d/x)}m先`});
+ $('shake').setAttribute('aria-pressed',!!raf);$('shake').textContent=raf?'手ぶれを止める':'手ぶれを試す';
+}
+place();draw();
+}
+</script>
+</body>
+</html>
